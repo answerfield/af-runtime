@@ -1,0 +1,13 @@
+item kreis "Kreis" {
+  page {
+    image(src: "kreis.svg", alt: "Ein Kreis")
+    a = Gap("Erste Frage")
+  }
+  page {
+    b = Gap("Zweite Frage")
+  }
+}
+
+coding kreis {
+  a: correct(a == "42")
+}

@@ -1,0 +1,34 @@
+// Beispielaufgaben für das Testcenter (npm run testcenter): zwei Seiten mit Bild, eine Auswahl, ein Teil mit Zeit.
+
+item kreis "Kreis" {
+  page {
+    image(src: "kreis.svg", alt: "Ein blauer Kreis")
+    p { "Wie viele Ecken hat ein Kreis?" }
+    ecken = Gap("Wie viele Ecken hat ein Kreis?")
+  }
+  page {
+    p { "Welche Farbe hat der Kreis?" }
+    farbe = Gap("Welche Farbe hat der Kreis?")
+  }
+}
+
+item gerade "Gerade Zahl" {
+  zahl = Choice("Welche Zahl ist gerade?", ["3", "4", "7"])
+}
+
+coding kreis {
+  ecken: correct(ecken == "0")
+}
+
+coding gerade {
+  zahl: correct(zahl == {"4"})
+}
+
+booklet heft "AF im Testcenter" {
+  part("Einstieg") {
+    kreis
+  }
+  part("Mit Zeit", time: 5min, navigation: forward) {
+    gerade
+  }
+}

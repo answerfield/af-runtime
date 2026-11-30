@@ -1,6 +1,6 @@
 import type { Bundle, CodingResult, PartDef, ResponseSet } from '@answerfield/bundle';
 import {
-    createBookletInstance, effect, untracked, type BookletInstance, type BookletSnapshot, type ControlCommand, type LogEntry,
+    codeResponses, createBookletInstance, effect, untracked, type BookletInstance, type BookletSnapshot, type ControlCommand, type LogEntry,
     type Position
 } from '@answerfield/runtime-core';
 import { renderItem, type Rendered } from '@answerfield/runtime-wc';
@@ -78,7 +78,10 @@ export interface BookletPlayer {
     /** Preview only: ends the running play or lets running timers of the current item elapse. */
     skip(): void;
     responses(): ResponseSet[];
-    /** Coding of all items with the built-in coder (questions for human coders stay open). */
+    /**
+     * Coding of all items with the built-in coder (questions for human coders stay open). Throws if the bundle's coding
+     * is separate and no coding file was passed (`coding` option).
+     */
     coding(): CodingResult[];
     snapshot(): BookletSnapshot;
     log(): BookletLog;
@@ -156,7 +159,7 @@ export function mountBooklet(element: HTMLElement, bundle: Bundle, name: string,
         tick: () => booklet.tick(),
         skip: () => booklet.current.peek().clock?.skip(),
         responses: () => booklet.responses(),
-        coding: () => booklet.coding(),
+        coding: () => booklet.responses().map(r => codeResponses(options.coding ?? bundle, r)),
         snapshot: () => booklet.snapshot(),
         log: () => ({ booklet: [...booklet.log], items: Object.fromEntries([...booklet.items].map(([n, i]) => [n, [...i.log]])) }),
         accommodations: () => ({ accommodations: [...booklet.accommodations].sort(), timeFactor: booklet.timeFactor }),

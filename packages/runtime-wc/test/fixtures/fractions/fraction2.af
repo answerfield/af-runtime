@@ -1,7 +1,15 @@
 // Aufgabe 2: Anteile einfärben
 //
-// Zeigt: einen neuen Aufgabentyp, gebaut nur aus vorhandenen Bausteinen (plane, sector aus std, group, toggle mit Form),
-// ohne Player-Code. Dazu ein diagnostischer Code für einen typischen Fehler.
+// Zeigt: einen neuen Aufgabentyp, gebaut nur aus vorhandenen Bausteinen (plane, group, toggle mit Form),
+// ohne Player-Code. Dazu ein diagnostischer Code für einen typischen Fehler. Sector steht hier in der Datei, damit
+// die Tests der Runtime ohne die Bibliothek geometry auskommen (dort heißt er genauso).
+
+/** Kreissektor `index` von `of` gleich großen Teilen, im Uhrzeigersinn ab oben. */
+component Sector(index: Int, of: Int, center: Point? = (0 | 0), radius: Rational = 1, tone: Tone? = neutral) {
+  polygon(points: [center, arc(center, radius, from: slice_angle(index, of, 0), to: slice_angle(index, of, 12))], tone: tone)
+}
+
+fn slice_angle(index: Int, of: Int, k: Int): Rational = 90 - 360 * (index - 1 + k / 12) / of
 
 /**
  * Kreis aus gleich großen Teilen, die sich einzeln einfärben lassen.
@@ -23,7 +31,7 @@ component FractionShading(parts: Int, label: Content): response Int {
                // Ereignisse ändern nur den eigenen Zustand (:=).
                on check:   shaded := shaded + {i},
                on uncheck: shaded := shaded - {i}) {
-          sector(i, of: parts)
+          Sector(i, of: parts)
         }
       }
     }

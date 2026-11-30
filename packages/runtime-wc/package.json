@@ -1,6 +1,6 @@
 {
   "name": "@answerfield/runtime-wc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "files": [
     "out",
@@ -19,12 +19,13 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-bundle-0.1.0.tgz",
-    "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-expr-0.1.0.tgz",
-    "@answerfield/runtime-core": "0.1.0"
+    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-bundle-0.2.0.tgz",
+    "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-expr-0.2.0.tgz",
+    "@answerfield/runtime-core": "0.2.0"
   },
   "devDependencies": {
-    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-compiler-0.1.0.tgz",
+    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-compiler-0.2.0.tgz",
+    "@answerfield/stdlib": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-stdlib-0.2.0.tgz",
     "happy-dom": "^21.0.1",
     "vitest": "^5.0.5"
   },

@@ -1,0 +1,90 @@
+# A real IQB Testcenter (fixed version) with the AF workspace in ws_1, for demos and the end-to-end test.
+# Started by run.mjs, which writes the workspace to .data/ and initializes the backend first. The IQB images exist
+# for amd64 only; on ARM (Apple Silicon) Docker emulates them.
+name: af-testcenter
+
+x-redis: &redis
+  REDIS_HOST: cache-server
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: af
+  REDIS_CACHE_FILES: "false"
+
+services:
+  frontend:
+    image: iqbberlin/testcenter-frontend:19.1.0
+    platform: linux/amd64
+    depends_on:
+      backend:
+        condition: service_healthy
+      file-server:
+        condition: service_started
+      broadcaster:
+        condition: service_started
+    ports:
+      - "${AF_TESTCENTER_PORT:-8180}:8080"
+
+  broadcaster:
+    image: iqbberlin/testcenter-broadcaster:19.1.0
+    platform: linux/amd64
+
+  file-server:
+    image: iqbberlin/testcenter-file-server:19.1.0
+    platform: linux/amd64
+    depends_on: [cache-server]
+    environment:
+      <<: *redis
+    volumes_from:
+      - backend:ro
+
+  backend:
+    image: iqbberlin/testcenter-backend:19.1.0
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+      cache-server:
+        condition: service_started
+    environment:
+      <<: *redis
+      BROADCASTER_ENABLED: "true"
+      FILE_SERVER_ENABLED: "true"
+      SERVER_KEY: af
+      BRUTE_FORCE_PROTECTION: ""
+      XML_SCHEMA_VALIDATION: "true"
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: testcenter
+      DB_USER: testcenter
+      DB_PASSWORD: testcenter
+      PASSWORD_SALT: af
+      PASSWORD_MIN_LENGTH: 7
+      PASSWORD_PATTERN: ^.*$
+      REQUIRE_LOGIN_PASSWORD: "false"
+      ADMIN_INIT_PASSWORD: user123
+      # read by /initialize_only.sh: only our workspace, no sample data
+      NO_SAMPLE_DATA: "yes"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/version"]
+      start_period: 120s
+      start_interval: 2s
+      interval: 30s
+    volumes:
+      - ./.data:/var/www/testcenter/data
+      # XSDs baked into the image
+      - /var/www/testcenter/data/.schemas
+
+  cache-server:
+    image: redis:8.0-bookworm
+    command: ["redis-server", "--requirepass", "af", "--save", "", "--appendonly", "no"]
+
+  db:
+    image: postgres:18.4
+    environment:
+      POSTGRES_DB: testcenter
+      POSTGRES_USER: testcenter
+      POSTGRES_PASSWORD: testcenter
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "testcenter", "-d", "testcenter", "-h", "127.0.0.1"]
+      start_period: 60s
+      start_interval: 2s
+      interval: 30s

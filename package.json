@@ -6,7 +6,8 @@
     "packages/runtime-core",
     "packages/runtime-wc",
     "packages/practice",
-    "packages/player"
+    "packages/player",
+    "packages/verona"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",

@@ -55,7 +55,10 @@ export interface ItemPlayer {
     /** With `practice` only: checks the responses and resolves to the summary (correct, partial, wrong, open). */
     check(): Promise<PracticeSummary | undefined>;
     responses(): ResponseSet;
-    /** Coding with the built-in coder; `judgments` answer the questions for human coders. */
+    /**
+     * Coding with the built-in coder; `judgments` answer the questions for human coders. Throws if the bundle's coding
+     * is separate and no coding file was passed (`coding` option).
+     */
     coding(judgments?: Judgments): CodingResult;
     snapshot(): StateSnapshot;
     log(): LogEntry[];
@@ -64,6 +67,8 @@ export interface ItemPlayer {
 
 /** Shows an item of `bundle` in `element`. Throws if the bundle is unsupported or the item is missing. */
 export function mountItem(element: HTMLElement, bundle: Bundle, item: string, options: ItemOptions = {}): ItemPlayer {
+    // Practice needs coding and feedback in the browser; a bundle with separate coding has neither
+    if (options.practice && bundle.coding === 'separate') throw new Error('Üben braucht ein Bundle mit Kodierung und Rückmeldungen.');
     const instance = createItemInstance(bundle, item, {
         ...(options.restore ? { restore: options.restore } : {}),
         accommodations: requestedAccommodations(options.profile ?? {}),
@@ -110,7 +115,7 @@ export function mountItem(element: HTMLElement, bundle: Bundle, item: string, op
         skip: () => instance.clock?.skip(),
         check: () => practice?.then(p => p.check()) ?? Promise.resolve(undefined),
         responses: () => instance.responses(),
-        coding: judgments => codeResponses(bundle, instance.responses(), judgments),
+        coding: judgments => codeResponses(options.coding ?? bundle, instance.responses(), judgments),
         snapshot: () => instance.snapshot(),
         log: () => [...instance.log],
         dispose: () => {

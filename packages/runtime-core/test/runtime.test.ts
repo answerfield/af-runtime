@@ -449,39 +449,6 @@ describe('Zustandsparameter', () => {
     });
 });
 
-describe('Eigene Funktionen', () => {
-    test('fn in der Aufgabe und Geometrie aus std (is_right_angle, on_line, slope) in einer Kodierung', async () => {
-        const { compile } = await workspace({ fn1: `
-            /** Steigung 2 mit Toleranz, als eigene Funktion benannt */
-            fn steigung_zwei(s: Rational?): Bool = s >= 1.9 and s <= 2.1
-            component Pts(): response List<Point?> {
-              state c: Point? = none
-              plane(x: 0 .. 8, y: 0 .. 8) {
-                value(bind: c, min: point(0, 0), max: point(8, 8), step: 1/2, label: "C")
-              }
-              response [c]
-            }
-            item fn1 { pt = Pts() }
-            coding fn1 {
-              right: correct(is_right_angle(point(1, 1), point(4, 1), pt[1]))
-              line: correct(on_line(pt[1], point(0, 0), point(4, 4), tolerance: 0.1))
-              steep: correct(steigung_zwei(slope(point(0, 0), pt[1])))
-            }` });
-        const bundle = compile('fn1').bundle;
-        // the bundle contains only built-ins: user functions are inlined
-        expect(JSON.stringify(bundle.codings)).not.toMatch(/is_right_angle|steigung_zwei|on_line|slope/);
-        const code = (x: number, y: number) => {
-            const instance = createItemInstance(bundle, 'fn1');
-            all(instance.nodes, 'value')[0].emit('bind', new Point(Rational.of(x), Rational.of(y)));
-            const v = codeResponses(bundle, instance.responses()).variables;
-            return [v.right.code, v.line.code, v.steep.code];
-        };
-        expect(code(4, 4)).toEqual([1, 1, 0]);   // right angle at B, on the bisector, slope 1
-        expect(code(2, 4)).toEqual([0, 0, 1]);   // slope 2
-        expect(code(0, 6)).toEqual([0, 0, 0]);   // vertical: slope is none
-    });
-});
-
 describe('Bausteine aus std', () => {
     test('Brackets: ein Klammerpaar im Term, Kodierung über eine Menge von Mengen', async () => {
         const { compile } = await workspace({ br1: `
@@ -498,28 +465,6 @@ describe('Bausteine aus std', () => {
         expect(code([1, 4])).toBe(1);        // (9 − 3) · 2 + 1
         expect(code([1, 4, 7, 8])).toBe(1);  // (9 − 3) · 2 + (1)
         expect(code([3, 8])).toBe(0);        // 9 − (3 · 2 + 1)
-    });
-
-    test('Ruler und SetSquare: Griff am Nullpunkt verschiebt, Drehgriff dreht', async () => {
-        const { compile } = await workspace({ tools: `
-            item tools {
-              plane(x: 0 .. 20, y: 0 .. 12) {
-                Ruler(at: point(1, 2), min: point(0, 0), max: point(20, 12))
-                SetSquare(at: point(10, 1), min: point(0, 0), max: point(20, 12), size: 8)
-              }
-            }` });
-        const instance = createItemInstance(compile('tools').bundle, 'tools');
-        const [start, end, center, handle] = all(instance.nodes, 'value');
-        const at = (v: typeof start) => display(v.props.get().bind ?? null);
-        expect(at(end)).toBe('(11 | 2)');
-        start.emit('bind', new Point(Rational.of(3), Rational.of(4)));
-        expect(at(end)).toBe('(13 | 4)');                    // bind triggers on change: moved, direction kept
-        end.emit('bind', new Point(Rational.of(3), Rational.of(9)));
-        expect(at(end)).toBe('(3 | 14)');                    // rotated to 90°, length stays 10
-        expect(at(handle)).toBe('(18 | 1)');
-        handle.emit('bind', new Point(Rational.of(10), Rational.of(5)));
-        expect(at(handle)).toBe('(10 | 9)');                 // rotation handle stays at distance 8 from the center
-        expect(at(center)).toBe('(10 | 1)');
     });
 });
 
@@ -552,33 +497,6 @@ describe('Ablauf aus importierten Units', () => {
         instance.page.set(1);
         second.emit('check');
         expect(shown().view.value).toBe(2);
-    });
-});
-
-describe('Geoboard auf dem Raster', () => {
-    test('Geoboard: zwei Punkte ergeben eine Strecke, nochmal nimmt sie weg; shape vergleicht ohne Lage und Stücke', async () => {
-        const { compile } = await workspace({ geo: `
-            item geo1 "Dreieck" {
-              plane(x: 0 .. 4, y: 0 .. 3) { drawn = Geoboard(cols: 4, rows: 3, label: "Raster") }
-            }
-            coding geo1 {
-              drawn: correct(shape(drawn) == shape({[point(0, 0), point(2, 0)], [point(2, 0), point(0, 2)], [point(0, 2), point(0, 0)]}))
-            }` });
-        const bundle = compile('geo').bundle;
-        const instance = createItemInstance(bundle, 'geo1');
-        const dots = all(instance.nodes, 'toggle');
-        expect(dots).toHaveLength(20);
-        const at = (i: number, j: number) => dots[j * 5 + i];
-        const line = (a: [number, number], b: [number, number]) => { at(...a).emit('check'); at(...b).emit('check'); };
-        // triangle elsewhere, one side in two pieces
-        line([1, 1], [2, 1]); line([2, 1], [3, 1]); line([3, 1], [1, 3]); line([1, 3], [1, 1]);
-        expect(codeResponses(bundle, instance.responses()).variables.drawn.code).toBe(1);
-        // the same segment again removes it
-        line([1, 3], [1, 1]);
-        expect(codeResponses(bundle, instance.responses()).variables.drawn.code).toBe(0);
-        // tapping the start point again cancels
-        at(0, 0).emit('check'); at(0, 0).emit('uncheck');
-        expect((instance.responses().variables.drawn.value as unknown[]).length).toBe(3);
     });
 });
 

@@ -11,8 +11,9 @@ export { mountItem, type ItemEvents, type ItemOptions, type ItemPlayer, type Ite
 export { mountBooklet, type BookletEvents, type BookletLog, type BookletOptions, type BookletPlayer, type BookletState } from './booklet.js';
 export type { PlayerOptions } from './options.js';
 
-// Coding without display (e.g. on a server), and the types hosts pass in and get back
-export { codeResponses } from '@answerfield/runtime-core';
+// Coding in the browser; without display (e.g. on a server in Node) import it from `@answerfield/player/coding`
+export { codeResponses } from './coding.js';
+// The types hosts pass in and get back
 export type { BookletSnapshot, ControlCommand, LogEntry, NeedsProfile, ParamValues, Position } from '@answerfield/runtime-core';
 export type { AssetResolver, Speech, Theme } from '@answerfield/runtime-wc';
 export type { PracticeSummary } from '@answerfield/practice';

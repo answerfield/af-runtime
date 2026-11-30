@@ -187,7 +187,7 @@ describe('Steuerung durch die Testleitung', () => {
 
 describe('Robust gegenüber fremden und alten Daten', () => {
     test('Bundle mit falschem Format oder anderer Version wird abgelehnt', () => {
-        expect(() => createBookletInstance({ ...bundle, format: 'x' as never }, 'brueche')).toThrow(/Kein AF-Bundle/);
+        expect(() => createBookletInstance({ ...bundle, format: 'x' as never }, 'brueche')).toThrow(/Kein answerfield-Bundle/);
         expect(() => createBookletInstance({ ...bundle, version: '9.0' }, 'brueche')).toThrow(/Version 9.0 wird nicht unterstützt/);
         expect(() => createItemInstance({ ...bundle, version: '0.2' }, 'fraction1')).toThrow(/nicht unterstützt/);
         expect(bundleProblem(bundle)).toBeUndefined();

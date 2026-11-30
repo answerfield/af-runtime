@@ -9,6 +9,7 @@ answerfield ist eine typisierte, deklarativ-reaktive Sprache für digitale Asses
 | `@answerfield/runtime-core` | Interpreter, Testhefte, Antworten, Anpassungen und Kodierer |
 | `@answerfield/runtime-wc` | Darstellung als Web Components |
 | `@answerfield/player` | Schnittstelle zum Einbetten von Aufgaben und Testheften |
+| `@answerfield/verona` | Verona-Player für das IQB-Testcenter |
 | `@answerfield/practice` | Üben: Antworten prüfen und Rückmeldung zeigen |
 
 Die Pakete liegen als Dateien an den [Releases](https://github.com/answerfield/af-runtime/releases).

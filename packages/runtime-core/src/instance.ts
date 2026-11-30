@@ -621,7 +621,8 @@ class Interpreter {
         }
         return {
             item: item.name, variables, accommodations: [...this.accommodations].sort(),
-            ...(item.params ? { params: this.params } : {})
+            ...(item.params ? { params: this.params } : {}),
+            ...(item.hash ? { hash: item.hash } : {})
         };
     }
 

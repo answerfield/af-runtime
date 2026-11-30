@@ -1,6 +1,6 @@
 {
   "name": "@answerfield/runtime-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "files": [
     "out",
@@ -19,14 +19,15 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-bundle-0.1.0.tgz",
-    "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-expr-0.1.0.tgz",
+    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-bundle-0.2.0.tgz",
+    "@answerfield/expr": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-expr-0.2.0.tgz",
     "alien-signals": "3.2.1"
   },
   "description": "Intern (Hosts nutzen @answerfield/player): Interpreter, Testhefte, Antworten, Anpassungen, Kodierer",
   "devDependencies": {
-    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-compiler-0.1.0.tgz",
-    "@answerfield/conformance": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-conformance-0.1.0.tgz",
+    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-compiler-0.2.0.tgz",
+    "@answerfield/conformance": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-conformance-0.2.0.tgz",
+    "@answerfield/stdlib": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-stdlib-0.2.0.tgz",
     "vitest": "^5.0.5"
   },
   "license": "Apache-2.0",

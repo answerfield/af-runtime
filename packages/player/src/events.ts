@@ -15,7 +15,7 @@ export class Emitter<Events extends Record<string, unknown>> {
             try {
                 (listener as (value: Events[K]) => void)(value);
             } catch (e) {
-                console.error(`AF-Player: Fehler im Listener für '${String(event)}'`, e);
+                console.error(`answerfield-Player: Fehler im Listener für '${String(event)}'`, e);
             }
         }
     }

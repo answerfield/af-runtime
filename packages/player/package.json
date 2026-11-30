@@ -1,6 +1,6 @@
 {
   "name": "@answerfield/player",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Schnittstelle für Hosts: Aufgaben und Testhefte einbetten (framework-neutral); Runtime und Renderer bleiben intern",
   "type": "module",
   "files": [
@@ -13,6 +13,11 @@
       "types": "./out/index.d.ts",
       "af-source": "./src/index.ts",
       "default": "./out/index.js"
+    },
+    "./coding": {
+      "types": "./out/coding.d.ts",
+      "af-source": "./src/coding.ts",
+      "default": "./out/coding.js"
     }
   },
   "scripts": {
@@ -20,15 +25,16 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.1.0/answerfield-bundle-0.1.0.tgz",
-    "@answerfield/runtime-core": "0.1.0",
-    "@answerfield/runtime-wc": "0.1.0"
+    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-bundle-0.2.0.tgz",
+    "@answerfield/runtime-core": "0.2.0",
+    "@answerfield/runtime-wc": "0.2.0"
   },
   "optionalDependencies": {
-    "@answerfield/practice": "0.1.0"
+    "@answerfield/practice": "0.2.0"
   },
   "devDependencies": {
-    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.1.0/answerfield-compiler-0.1.0.tgz",
+    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-compiler-0.2.0.tgz",
+    "@answerfield/stdlib": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-stdlib-0.2.0.tgz",
     "happy-dom": "^21.0.1",
     "vitest": "^5.0.5"
   },

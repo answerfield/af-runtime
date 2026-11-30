@@ -1,4 +1,5 @@
 import type { AssetResolver, RenderOptions, Speech, Theme } from '@answerfield/runtime-wc';
+import type { CodingFile } from '@answerfield/bundle';
 import type { NeedsProfile } from '@answerfield/runtime-core';
 
 /** What items and booklets have in common: who is tested, how it looks, where media come from. */
@@ -20,6 +21,11 @@ export interface PlayerOptions {
     coordinates?: boolean;
     /** Voice for reading aloud (`read_aloud`), e.g. prerecorded or a server voice; default: the browser's. */
     speech?: Speech;
+    /**
+     * Coding file for `coding()` when the bundle's coding is separate (`af compile --coding separate`). In a test the
+     * coding belongs on the server instead, where `codeResponses` takes the coding file just as well.
+     */
+    coding?: CodingFile;
 }
 
 /** Render options for runtime-wc from the player options. */

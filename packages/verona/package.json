@@ -1,0 +1,52 @@
+{
+  "name": "@answerfield/verona",
+  "version": "0.2.0",
+  "description": "answerfield-Aufgaben als Verona-Player (IQB-Testcenter): Adapter über @answerfield/player, gebaut als eine HTML-Datei",
+  "type": "module",
+  "files": [
+    "out",
+    "!out/**/*.map",
+    "dist",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "af-source": "./src/index.ts",
+      "default": "./out/index.js"
+    },
+    "./workspace": {
+      "types": "./out/workspace.d.ts",
+      "af-source": "./src/workspace.ts",
+      "default": "./out/workspace.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -b && node build.mjs",
+    "test": "vitest run --passWithNoTests",
+    "test:browser": "vitest run -c vitest.browser.config.ts",
+    "testcenter": "node testcenter/run.mjs up",
+    "testcenter:down": "node testcenter/run.mjs down",
+    "test:testcenter": "node testcenter/run.mjs test"
+  },
+  "dependencies": {
+    "@answerfield/bundle": "https://github.com/answerfield/af-format/releases/download/v0.2.0/answerfield-bundle-0.2.0.tgz",
+    "@answerfield/player": "0.2.0"
+  },
+  "devDependencies": {
+    "@answerfield/compiler": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-compiler-0.2.0.tgz",
+    "@answerfield/stdlib": "https://github.com/answerfield/af-language/releases/download/v0.2.0/answerfield-stdlib-0.2.0.tgz",
+    "@vitest/browser-playwright": "5.0.5",
+    "esbuild": "~0.28.2",
+    "happy-dom": "^21.0.1",
+    "playwright": "1.65.1",
+    "vitest": "^5.0.5"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/answerfield/af-runtime",
+    "directory": "packages/verona"
+  }
+}

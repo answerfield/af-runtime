@@ -12,6 +12,9 @@
     },
     {
       "path": "packages/player"
+    },
+    {
+      "path": "packages/verona"
     }
   ]
 }

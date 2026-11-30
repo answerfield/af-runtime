@@ -316,79 +316,6 @@ describe('Hören und Sehen: media, timer, flow', () => {
         dispose() { }
     }
 
-    test('Listen: lädt vorab, Uhren mit Ansagen, spielt ohne Steuerung, sperrt danach', async () => {
-        AfMedia.createPlayer = (video, captions) => new FakePlayer(video, captions);
-        let now = 0;
-        const { compile } = await workspace({ hv1: `
-            item hv1 {
-              Listen(src: "audio/summer.mp3", plays: 2, prepare: 30s, pause: 10s, finish: 1min, from: 5s, to: 65s)
-              a = Gap("Wohin?")
-              c = Choice("Wann?", ["morgens", "abends"])
-            }` });
-        const bundle = compile('hv1').bundle;
-        bundle.assets = { 'audio/summer.mp3': { hash: 'sha256:abc', size: 1, type: 'audio/mpeg' } };
-        const instance = createItemInstance(bundle, 'hv1', { now: () => now });
-        const { root } = renderItem(instance, document.body, { asset: (p, i) => `https://cdn.example.org/${i!.hash!.slice(7)}.mp3` });
-        const media = root.querySelector('af-media')!;
-        const player = FakePlayer.last!;
-        const visibleTimer = () => [...root.querySelectorAll<HTMLElement>('af-timer')].find(t => !t.hidden);
-        const text = (el: Element | undefined, sel: string) => el?.querySelector(sel)?.textContent;
-
-        expect(player.loaded).toBe('https://cdn.example.org/abc.mp3');
-        expect(player.video).toBe(false);
-        expect(media.getAttribute('aria-label')).toBe('Hörtext');
-        expect(text(media, '.af-media-status')).toBe('Wird geladen …');
-        expect(media.querySelectorAll('input[type="range"]')).toHaveLength(1);    // volume only
-        expect(visibleTimer()).toBeUndefined();
-
-        player.finishLoading();
-        await tick();
-        expect(text(visibleTimer(), '.af-timer-label')).toBe('Lesezeit');
-        expect(text(visibleTimer(), '.af-timer-value')).toBe('noch 0:30');
-        expect(text(visibleTimer(), '.af-media-announce')).toBe('Lesezeit: 30 Sekunden.');
-
-        now = 30000; instance.clock!.tick();
-        expect(player.plays).toEqual([[5, 65]]);
-        expect(media.getAttribute('data-playing')).toBe('true');
-        expect(text(media, '.af-media-announce')).toBe('Die Wiedergabe beginnt.');
-        expect(root.textContent).toContain('1. von 2 Wiedergaben');
-        expect(visibleTimer()).toBeUndefined();
-        player.onEnded!();
-        expect(text(visibleTimer(), '.af-timer-label')).toBe('Pause');
-        now = 40000; instance.clock!.tick();
-        expect(player.plays).toHaveLength(2);
-        player.onEnded!();
-        expect(text(visibleTimer(), '.af-media-announce')).toBe('Zeit zum Vervollständigen: 1 Minute.');
-        now = 90000; instance.clock!.tick();
-        expect(text(visibleTimer(), '.af-media-announce')).toBe('Zeit zum Vervollständigen: noch 10 Sekunden.');
-
-        now = 100000; instance.clock!.tick();
-        expect(root.hasAttribute('data-locked')).toBe(true);
-        expect((root.querySelector('af-input input') as HTMLInputElement).readOnly).toBe(true);
-        expect(root.querySelector('af-toggle')!.getAttribute('aria-disabled')).toBe('true');
-        expect(root.textContent).toContain('Der Hörtext ist beendet.');
-        expect(root.querySelector('af-flow')!.hasAttribute('hidden')).toBe(true);
-    });
-
-    test('verlangt der Browser eine Bedienung, erscheint „Wiedergabe starten“', async () => {
-        AfMedia.createPlayer = () => Object.assign(new FakePlayer(), { blocked: true });
-        const { compile } = await workspace({ hv2: 'item hv2 { Listen(src: "https://example.org/x.mp3") a = Gap("x") }' });
-        const instance = createItemInstance(compile('hv2').bundle, 'hv2', { now: () => 0 });
-        const { root } = renderItem(instance, document.body, {});
-        const player = FakePlayer.last!;
-        player.finishLoading();
-        await tick();
-        instance.clock!.tick();                        // reading time 0s elapses
-        await tick();
-        const button = root.querySelector('button.af-media-start') as HTMLButtonElement;
-        expect(button.hidden).toBe(false);
-        player.blocked = false;
-        button.click();
-        await tick();
-        expect(player.plays).toEqual([[undefined, undefined]]);
-        expect(button.hidden).toBe(true);
-    });
-
     test('Video mit Untertiteln und Audiodeskription; Play startet per Knopf', async () => {
         AfMedia.createPlayer = (video, captions) => new FakePlayer(video, captions);
         const { compile } = await workspace({ vid: `
@@ -500,8 +427,6 @@ describe('Koordinatensystem', () => {
               plane(x: -1 .. 7, y: -1 .. 6, grid: 1, x_axis: "", y_axis: "") {
                 polygon(points: [a, b, c])
                 dot(at: a, label: "A")
-                line(a: a, b: b)
-                right_angle(vertex: b, a: a, b: point(4, 4))
                 caption(at: point(2.5, 0.5), text: "a")
                 value(bind: c, min: point(-1, -1), max: point(7, 6), step: 1/2, label: "Punkt C", display: "C")
               }
@@ -521,12 +446,9 @@ describe('Koordinatensystem', () => {
         expect(c.style.left).toBe('62.5%');
         expect(root.querySelector('af-polygon path.af-fill')).not.toBeNull();
         expect(root.querySelector('af-dot .af-shape-label')!.textContent).toBe('A');
-        // shapes from std: line extended far, right angle as a corner with a dot, label centered
-        const lines = [...root.querySelectorAll('af-polygon path:not(.af-fill)')].map(l => l.getAttribute('d'));
-        expect(lines[0]).toBe('M-2996,5 L3001,5');
-        expect(lines[1]).toBe('M3.6,5 L3.6,4.6 L4,4.6');
+        // label centered
         expect([...root.querySelectorAll('af-caption .af-shape-label')].map(t => [t.textContent, (t as HTMLElement).dataset.place]))
-            .toEqual([['·', 'center'], ['a', 'center']]);
+            .toEqual([['a', 'center']]);
     });
 
     test('Schaltflächen und Eingabe an Koordinaten, Hintergrundbild', async () => {
@@ -557,8 +479,15 @@ describe('Koordinatensystem', () => {
 });
 
 describe('Blöcke, Listen und Chat', () => {
-    test('Message aus std: Verlauf als Liste, eigene Nachricht rechts; Schild als benannte Gruppe', async () => {
+    test('eigene Message-Komponente: Verlauf als Liste, eigene Nachricht rechts; Schild als benannte Gruppe', async () => {
         const { compile } = await workspace({ chat1: `
+            component Message(from: Text, at: Text? = none, own: Bool = false) children {
+              box(tone: if own then accent else neutral, side: if own then end else start) {
+                p(tone: hint) { if at == none then from else "{from}, {at}" }
+                children
+              }
+            }
+
             item chat1 {
               list {
                 p(tone: hint) "Wednesday"
